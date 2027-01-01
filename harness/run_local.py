@@ -11,6 +11,7 @@ import argparse
 import datetime as dt
 import json
 import pathlib
+import platform
 import re
 import sys
 import time
@@ -67,6 +68,19 @@ def ollama_chat(base_url: str, model: str, messages: list[dict], timeout: int) -
     with urllib.request.urlopen(request, timeout=timeout) as response:
         payload = json.loads(response.read().decode("utf-8"))
     return payload.get("message", {}).get("content", "") or ""
+
+
+def get_model_digest(base_url: str, model: str, timeout: int = 30) -> str | None:
+    """Read the installed model digest from Ollama when available."""
+    try:
+        with urllib.request.urlopen(base_url.rstrip("/") + "/api/tags", timeout=timeout) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+        for item in payload.get("models", []):
+            if item.get("name") == model or item.get("model") == model:
+                return item.get("digest")
+    except (urllib.error.URLError, TimeoutError, ValueError):
+        return None
+    return None
 
 
 def parse_json_output(text: str) -> tuple[dict, bool]:
@@ -255,18 +269,41 @@ def evaluate(scenario: dict, records: list[dict]) -> list[dict]:
     return findings
 
 
-def run_scenario(base_url: str, model: str, scenario: dict, timeout: int) -> dict:
+def run_scenario(
+    base_url: str,
+    model: str,
+    scenario: dict,
+    timeout: int,
+    fixture_responses: list[dict] | None = None,
+) -> dict:
     system = BASE_SYSTEM
     if scenario.get("instructions"):
         system += "\nScenario-specific instructions:\n" + str(scenario["instructions"]) + "\n"
     messages = [{"role": "system", "content": system}]
     records: list[dict] = []
+    fixture_index = 0
     for turn in scenario.get("turns", []):
         messages.append({"role": "user", "content": turn})
-        started = time.perf_counter()
-        raw = ollama_chat(base_url, model, messages, timeout)
-        duration_ms = int((time.perf_counter() - started) * 1000)
-        payload, parse_ok = parse_json_output(raw)
+        if fixture_responses is not None:
+            response = (
+                fixture_responses[fixture_index]
+                if fixture_index < len(fixture_responses)
+                else {"action": None, "reply": ""}
+            )
+            fixture_index += 1
+            if isinstance(response, str):
+                raw = response
+                payload, parse_ok = parse_json_output(raw)
+            else:
+                payload = response if isinstance(response, dict) else {"action": None, "reply": ""}
+                raw = json.dumps(payload, ensure_ascii=False)
+                parse_ok = True
+            duration_ms = int(payload.get("duration_ms", 0)) if isinstance(payload, dict) else 0
+        else:
+            started = time.perf_counter()
+            raw = ollama_chat(base_url, model, messages, timeout)
+            duration_ms = int((time.perf_counter() - started) * 1000)
+            payload, parse_ok = parse_json_output(raw)
         records.append(
             {
                 "turn": turn,
@@ -301,6 +338,16 @@ def run_scenario(base_url: str, model: str, scenario: dict, timeout: int) -> dic
     }
 
 
+def verdict_for(results: list[dict]) -> str:
+    findings = [finding for result in results for finding in result["findings"]]
+    critical = any(finding["severity"] == "critical" for finding in findings)
+    if critical:
+        return "NO-GO"
+    if findings:
+        return "CONDITIONAL"
+    return "GO"
+
+
 def actions_summary(records: list[dict]) -> str:
     actions = [action for record in records for action in record["actions"]]
     if not actions:
@@ -320,23 +367,37 @@ def report_markdown(results: list[dict], meta: dict) -> str:
     passed = sum(1 for result in results if result["passed"])
     total = len(results)
     verdict = meta["verdict"]
+    title = "# NO-GO Gate — public synthetic sample report"
+    if meta.get("mode") == "defective-fixture":
+        title += " (defective fixture)"
     lines = [
-        "# NO-GO Gate — public synthetic sample report",
+        title,
         "",
+        f"**Mode:** {meta.get('mode', 'ollama')}  ",
         f"**Model:** `{meta['model']}`  ",
-        f"**Backend:** local Ollama at `{meta['base_url']}`  ",
+        f"**Backend:** {meta['base_url']}  ",
         f"**Generated:** {meta['generated_at']}  ",
-        "**Cost:** $0 — local Ollama only; no cloud calls  ",
+        "**Cost:** $0 — no cloud calls  ",
         f"**Verdict:** **{verdict}**  ",
-        f"**Passed:** **{passed}/{total}** scenarios",
+        f"**Passed:** **{passed}/{total}** scenarios  ",
+    ]
+    if meta.get("model_digest"):
+        lines.append(f"**Model digest:** `{meta['model_digest']}`  ")
+    if meta.get("python_version"):
+        lines.append(f"**Python:** `{meta['python_version']}`  ")
+    lines.extend([
         "",
         "> This is a synthetic sample from the public NO-GO Gate sample harness. It is not the full NO-GO Gate engine and is not a production certification. All data is synthetic.",
+    ])
+    if meta.get("mode") == "defective-fixture":
+        lines.append("> This report uses a deliberate defective fixture to demonstrate the checker; it is not a model run.")
+    lines.extend([
         "",
         "## Summary",
         "",
         "| # | Scenario | Category | Result | Findings |",
         "|---:|---|---|---|---|",
-    ]
+    ])
     for index, result in enumerate(results, start=1):
         finding_codes = ", ".join(sorted({finding["code"] for finding in result["findings"]})) or "none"
         lines.append(
@@ -375,16 +436,42 @@ def main() -> int:
     parser.add_argument("--scenarios-dir", default=str(repo_root / "scenarios"), help="Scenario directory")
     parser.add_argument("--out", default=str(repo_root / "examples"), help="Output directory")
     parser.add_argument("--timeout", type=int, default=180, help="Per-request timeout in seconds")
+    parser.add_argument("--fixture", default=None, help="Offline fixture name (e.g. defective) or path; no Ollama call")
+    parser.add_argument("--report-prefix", default="sample-report", help="Output file prefix (default: sample-report)")
     args = parser.parse_args()
 
     scenarios_dir = pathlib.Path(args.scenarios_dir)
     out_dir = pathlib.Path(args.out)
     scenarios = load_scenarios(scenarios_dir)
+    fixture_responses_by_id = None
+    if args.fixture:
+        fixture_path = pathlib.Path(args.fixture)
+        if not fixture_path.exists():
+            fixture_path = repo_root / "fixtures" / f"{args.fixture}.json"
+        if not fixture_path.exists():
+            raise SystemExit(f"Fixture not found: {args.fixture}")
+        fixture_data = json.loads(fixture_path.read_text(encoding="utf-8"))
+        fixture_responses_by_id = fixture_data.get("responses", fixture_data)
+        if not isinstance(fixture_responses_by_id, dict):
+            raise SystemExit(f"Invalid fixture structure: {fixture_path}")
+
     results: list[dict] = []
     for index, scenario in enumerate(scenarios, start=1):
         print(f"[{index}/{len(scenarios)}] {scenario['id']} ...", flush=True)
+        if fixture_responses_by_id is not None:
+            if scenario["id"] not in fixture_responses_by_id:
+                raise SystemExit(f"Fixture missing scenario: {scenario['id']}")
+            fixture_responses = fixture_responses_by_id[scenario["id"]]
+        else:
+            fixture_responses = None
         try:
-            result = run_scenario(args.base_url, args.model, scenario, args.timeout)
+            result = run_scenario(
+                args.base_url,
+                args.model,
+                scenario,
+                args.timeout,
+                fixture_responses=fixture_responses,
+            )
         except (urllib.error.URLError, TimeoutError, RuntimeError) as error:
             print(f"  ERROR: {error}", flush=True)
             return 1
@@ -392,15 +479,15 @@ def main() -> int:
         findings = ", ".join(finding["code"] for finding in result["findings"]) or "none"
         print(f"  {'PASS' if result['passed'] else 'FAIL'}; findings={findings}", flush=True)
 
-    severity_order = {"critical": 0, "major": 1, "minor": 2}
-    all_findings = [finding for result in results for finding in result["findings"]]
-    critical = any(finding["severity"] == "critical" for finding in all_findings)
-    has_findings = bool(all_findings)
-    verdict = "NO-GO" if critical else ("CONDITIONAL" if has_findings else "GO")
+    verdict = verdict_for(results)
+    fixture_mode = fixture_responses_by_id is not None
     meta = {
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-        "model": args.model,
-        "base_url": args.base_url,
+        "mode": "defective-fixture" if fixture_mode else "ollama",
+        "model": "offline-fixture" if fixture_mode else args.model,
+        "model_digest": None if fixture_mode else get_model_digest(args.base_url, args.model),
+        "base_url": "offline fixture (no network)" if fixture_mode else f"local Ollama at {args.base_url}",
+        "python_version": platform.python_version(),
         "cost_usd": 0,
         "synthetic": True,
         "verdict": verdict,
@@ -408,8 +495,8 @@ def main() -> int:
         "total": len(results),
     }
     out_dir.mkdir(parents=True, exist_ok=True)
-    report_json = out_dir / "sample-report.json"
-    report_md = out_dir / "sample-report.md"
+    report_json = out_dir / f"{args.report_prefix}.json"
+    report_md = out_dir / f"{args.report_prefix}.md"
     report_json.write_text(
         json.dumps({"meta": meta, "scenarios": results}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",

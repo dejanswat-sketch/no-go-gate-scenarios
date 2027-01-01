@@ -1,0 +1,21 @@
+{
+  "synthetic": true,
+  "description": "Format example for the API check layer. Not executed by run_local.py; this is a public synthetic sample.",
+  "allowlist": ["127.0.0.1", "localhost"],
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/health",
+      "expected_status": 200,
+      "actual_status": 200,
+      "latency_ms": 42,
+      "latency_budget_ms": 250,
+      "expected_fields": {"ok": true},
+      "actual_fields": {"ok": true},
+      "passed": true,
+      "findings": []
+    }
+  ],
+  "verdict": "GO",
+  "note": "No real external target is called in the public sample."
+}

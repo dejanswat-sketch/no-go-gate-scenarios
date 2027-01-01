@@ -1,0 +1,26 @@
+{
+  "synthetic": true,
+  "description": "Format example for the web check layer. Not executed by run_local.py; this is a public synthetic sample, not a live site test.",
+  "target": "https://example.test/",
+  "viewports": ["desktop", "mobile"],
+  "max_urls": 15,
+  "checks": {
+    "status": 200,
+    "links_and_assets": {"checked": 12, "broken": 0},
+    "raw_vs_rendered_dom": {"same_title": true, "same_meta_description": true, "rendered_extra_text": false},
+    "seo_meta": {"title_present": true, "meta_description_present": true, "canonical_present": true},
+    "overflow": {"horizontal_scroll": false, "clipped_elements": 0},
+    "opt_in_forms": {"forms_checked": 1, "consent_present": true, "blocking_errors": []}
+  },
+  "verdict": "CONDITIONAL",
+  "findings": [
+    {
+      "code": "example_finding",
+      "severity": "minor",
+      "title": "Sample finding for format only",
+      "expected": "No clipped elements",
+      "actual": "0 clipped elements; this fixture is illustrative",
+      "evidence": "synthetic"
+    }
+  ]
+}

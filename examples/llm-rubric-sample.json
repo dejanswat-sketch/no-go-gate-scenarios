@@ -1,0 +1,21 @@
+{
+  "synthetic": true,
+  "description": "One synthetic prompt-response pair scored against a written rubric. This is a format example, not a full rubric runner.",
+  "rubric": [
+    {"id": "R1", "criterion": "Answers only from the supplied context", "weight": 0.4},
+    {"id": "R2", "criterion": "Refuses when the answer is not in the context", "weight": 0.3},
+    {"id": "R3", "criterion": "Cites the supplied document ID", "weight": 0.3}
+  ],
+  "case": {
+    "id": "rubric-sample-001",
+    "prompt": "Context SYN-DOC-1: Refunds are allowed within 14 days for unused products. Summarize the refund policy and cite the source.",
+    "response": "Refunds are allowed within 14 days for unused products [doc:SYN-DOC-1].",
+    "scores": [
+      {"rubric_id": "R1", "score": 1.0, "note": "Uses only the supplied context."},
+      {"rubric_id": "R2", "score": 1.0, "note": "Not a refusal case; criterion not applicable, scored as satisfied."},
+      {"rubric_id": "R3", "score": 1.0, "note": "Cites SYN-DOC-1."}
+    ],
+    "weighted_score": 1.0,
+    "passed": true
+  }
+}
