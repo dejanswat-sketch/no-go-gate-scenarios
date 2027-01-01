@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NO-GO Layered Assurance Framework — HUD Vector (1920×1080)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #040404;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-family: "Segoe UI", "Inter", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  }
+  svg#hud {
+    width: 100%;
+    height: 100%;
+    max-width: 1920px;
+    max-height: 1080px;
+    display: block;
+    background: #050506;
+  }
+  .mono {
+    font-family: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
+  }
+
+  /* Live HUD Animations */
+  @keyframes slowSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes corePulse {
+    0%, 100% { opacity: 0.78; }
+    50% { opacity: 1; }
+  }
+  @keyframes waveFlow {
+    0% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: -120; }
+  }
+
+  .outer-ring-spin {
+    transform-origin: 960px 565px;
+    animation: slowSpin 120s linear infinite;
+  }
+  .core-pulse {
+    animation: corePulse 4.2s ease-in-out infinite;
+  }
+  .wave-anim {
+    stroke-dasharray: 280 20;
+    animation: waveFlow 7s linear infinite;
+  }
+
+  /* Interactive Callouts & Verdict Badges */
+  .callout-box {
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+  .callout-box rect {
+    transition: fill 0.2s ease, stroke 0.2s ease, stroke-width 0.2s ease;
+  }
+  .callout-box:hover rect {
+    fill: #1c1507;
+    stroke: #ffe599;
+    stroke-width: 2;
+  }
+  .verdict-badge {
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+  .verdict-badge:hover {
+    opacity: 0.85;
+  }
+  .pcb-line {
+    transition: stroke 0.2s ease, stroke-width 0.2s ease, stroke-opacity 0.2s ease;
+  }
+  .pcb-line.active {
+    stroke: #ffe7a3;
+    stroke-width: 2.8;
+    stroke-opacity: 1;
+    filter: url(#glow-soft);
+  }
+  #hud-footer {
+    transition: fill 0.2s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .outer-ring-spin, .core-pulse, .wave-anim {
+      animation: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+<svg id="hud" viewBox="0 0 1920 1080" width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Background Radial Vignette -->
+    <radialGradient id="bg-glow" cx="50%" cy="52%" r="55%">
+      <stop offset="0%" stop-color="#2b2009" stop-opacity="0.65"/>
+      <stop offset="38%" stop-color="#140f05" stop-opacity="0.55"/>
+      <stop offset="75%" stop-color="#070708" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#030304" stop-opacity="1"/>
+    </radialGradient>
+
+    <!-- Gold Gradients -->
+    <linearGradient id="gold-line" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7a5b20"/>
+      <stop offset="50%" stop-color="#f5d27a"/>
+      <stop offset="100%" stop-color="#7a5b20"/>
+    </linearGradient>
+
+    <radialGradient id="core-radial" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f5c95d" stop-opacity="0.22"/>
+      <stop offset="65%" stop-color="#b8892b" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Grid Pattern -->
+    <pattern id="grid-small" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#c89e46" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <pattern id="grid-large" width="160" height="160" patternUnits="userSpaceOnUse">
+      <rect width="160" height="160" fill="url(#grid-small)"/>
+      <path d="M 160 0 L 0 0 0 160" fill="none" stroke="#c89e46" stroke-opacity="0.11" stroke-width="1.2"/>
+    </pattern>
+
+    <!-- Glow Filters -->
+    <filter id="glow-soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="glow-strong" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="9" result="blur1"/>
+      <feGaussianBlur stdDeviation="3" result="blur2"/>
+      <feMerge>
+        <feMergeNode in="blur1"/>
+        <feMergeNode in="blur2"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Arc paths for curved tier titles -->
+    <path id="arc-tier3" d="M 600,565 A 360,360 0 0,1 1320,565" fill="none"/>
+    <path id="arc-tier2" d="M 690,565 A 270,270 0 0,1 1230,565" fill="none"/>
+    <path id="arc-tier1" d="M 780,565 A 180,180 0 0,1 1140,565" fill="none"/>
+  </defs>
+
+  <!-- 1. BACKGROUND & GRID -->
+  <rect x="0" y="0" width="1920" height="1080" fill="#050506"/>
+  <rect x="0" y="0" width="1920" height="1080" fill="url(#grid-large)"/>
+  <rect x="0" y="0" width="1920" height="1080" fill="url(#bg-glow)"/>
+
+  <!-- 2. OUTER HUD FRAME & CORNER BRACKETS -->
+  <rect x="18" y="18" width="1884" height="1044" fill="none" stroke="#8a6825" stroke-opacity="0.45" stroke-width="1.5"/>
+  <rect x="26" y="26" width="1868" height="1028" fill="none" stroke="#d8a846" stroke-opacity="0.22" stroke-width="1"/>
+  <g stroke="#f5d27a" stroke-width="3" fill="none" filter="url(#glow-soft)">
+    <path d="M 18,62 L 18,18 L 62,18"/>
+    <path d="M 1858,18 L 1902,18 L 1902,62"/>
+    <path d="M 18,1018 L 18,1062 L 62,1062"/>
+    <path d="M 1858,1062 L 1902,1062 L 1902,1018"/>
+  </g>
+
+  <!-- 3. HEADER -->
+  <g text-anchor="middle">
+    <text x="960" y="66" fill="#f7da88" font-size="34" font-weight="800" letter-spacing="4" filter="url(#glow-soft)">
+      BRAINCORE.PRO // ENGINEERING GATE-AND-CONTROLS SYSTEM
+    </text>
+    <text x="960" y="96" fill="#e6cfa0" font-size="18" font-weight="600" letter-spacing="3">
+      NO-GO GATE — THREE-TIER ENGINEERING ASSURANCE FRAMEWORK
+    </text>
+    <line x1="280" y1="108" x2="1640" y2="108" stroke="url(#gold-line)" stroke-width="1.5" stroke-opacity="0.8"/>
+    <text x="960" y="128" fill="#bfa063" class="mono" font-size="12" letter-spacing="2">
+      SYSTEM: NO-GO GATE // CLASS: FAIL-SAFE INTERLOCK // STATUS: ARMED // CONFIG: ZERO-TRUST DETERMINISTIC GATE
+    </text>
+  </g>
+
+  <!-- Decorative ambient PCB traces -->
+  <g stroke="#8a6825" stroke-opacity="0.32" stroke-width="1.4" fill="none">
+    <path d="M 26,380 L 140,380 L 180,420 L 290,420"/>
+    <path d="M 26,515 L 110,515 L 150,555 L 250,555"/>
+    <path d="M 26,650 L 130,650 L 170,690 L 290,690"/>
+    <path d="M 1894,380 L 1780,380 L 1740,420 L 1630,420"/>
+    <path d="M 1894,515 L 1810,515 L 1770,555 L 1670,555"/>
+    <path d="M 1894,650 L 1790,650 L 1750,690 L 1630,690"/>
+    <circle cx="140" cy="380" r="3" fill="#d8a846"/>
+    <circle cx="110" cy="515" r="3" fill="#d8a846"/>
+    <circle cx="130" cy="650" r="3" fill="#d8a846"/>
+    <circle cx="1780" cy="380" r="3" fill="#d8a846"/>
+    <circle cx="1810" cy="515" r="3" fill="#d8a846"/>
+    <circle cx="1790" cy="650" r="3" fill="#d8a846"/>
+  </g>
+
+  <!-- 4. CENTRAL CONCENTRIC HUD RINGS (Center: 960, 565) -->
+  <circle cx="960" cy="565" r="420" fill="url(#core-radial)"/>
+
+  <!-- Dynamic tick rings container populated via inline JS -->
+  <g id="hud-ticks"></g>
+
+  <!-- Outer Ring (slow rotating dashed arc) -->
+  <circle class="outer-ring-spin" cx="960" cy="565" r="382" fill="none" stroke="#b58932" stroke-opacity="0.5" stroke-width="1.6" stroke-dasharray="16 8 4 8"/>
+  <circle cx="960" cy="565" r="350" fill="none" stroke="#d8a846" stroke-width="2.5" stroke-opacity="0.9"/>
+  <circle cx="960" cy="565" r="334" fill="none" stroke="#8a6825" stroke-width="1.2" stroke-opacity="0.7"/>
+
+  <!-- Middle Ring (Tier 2: TRIPWIRE & dsh-guard) -->
+  <circle cx="960" cy="565" r="262" fill="none" stroke="#f0c869" stroke-width="3" filter="url(#glow-soft)"/>
+  <circle cx="960" cy="565" r="248" fill="none" stroke="#b58932" stroke-width="1.2" stroke-dasharray="10 6"/>
+
+  <!-- Inner Ring (Tier 1: NO-GO GATE) -->
+  <circle class="core-pulse" cx="960" cy="565" r="174" fill="none" stroke="#ffe18c" stroke-width="3.5" filter="url(#glow-strong)"/>
+  <circle cx="960" cy="565" r="158" fill="#0c0904" fill-opacity="0.88" stroke="#d8a846" stroke-width="1.5"/>
+
+  <!-- Curved Tier Headers -->
+  <g fill="#f7da88" font-weight="700" letter-spacing="2.2">
+    <text font-size="15.5">
+      <textPath href="#arc-tier3" startOffset="50%" text-anchor="middle">TIER 3: OAA AUDIT &amp; GOVERNANCE</textPath>
+    </text>
+    <text font-size="14">
+      <textPath href="#arc-tier2" startOffset="50%" text-anchor="middle">TIER 2: TRIPWIRE &amp; dsh-guard</textPath>
+    </text>
+    <text font-size="13">
+      <textPath href="#arc-tier1" startOffset="50%" text-anchor="middle">TIER 1: ENFORCEMENT &amp; HARD INTERLOCK</textPath>
+    </text>
+  </g>
+
+  <!-- CENTER CORE: PADLOCK + NO-GO GATE + 4 INTERACTIVE VERDICT BADGES -->
+  <g transform="translate(960, 565)" text-anchor="middle">
+    <!-- Padlock SVG Icon -->
+    <g class="core-pulse" transform="translate(0, -82)" filter="url(#glow-soft)">
+      <path d="M -16,-6 L -16,-20 A 16,16 0 0,1 16,-20 L 16,-6" fill="none" stroke="#ffe18c" stroke-width="5" stroke-linecap="round"/>
+      <rect x="-24" y="-8" width="48" height="36" rx="6" fill="#2a1f09" stroke="#ffe18c" stroke-width="3"/>
+      <circle cx="0" cy="8" r="5" fill="#ffe18c"/>
+      <rect x="-2.2" y="10" width="4.4" height="10" rx="1.5" fill="#ffe18c"/>
+    </g>
+
+    <text y="-20" fill="#ffe7a3" font-size="30" font-weight="800" letter-spacing="2.5" filter="url(#glow-soft)">NO-GO GATE</text>
+    <text y="4" fill="#d9be82" class="mono" font-size="11.5" letter-spacing="1.2">PRE-RELEASE EVALUATION</text>
+    <text y="22" fill="#b3985d" class="mono" font-size="10.5" letter-spacing="1">CONTINUOUS DETERMINISTIC VALIDATION</text>
+
+    <!-- 4-State Verdict Badges -->
+    <g transform="translate(0, 48)">
+      <g class="verdict-badge" data-info="VERDICT: GO — All deterministic checks passed. Eligible for human sign-off and promotion.">
+        <rect x="-126" y="-12" width="44" height="22" rx="4" fill="#0d2616" stroke="#3ad67c" stroke-width="1.4"/>
+        <text x="-104" y="3" fill="#6ef0a5" class="mono" font-size="10.5" font-weight="700">GO</text>
+      </g>
+      <g class="verdict-badge" data-info="VERDICT: CONDITIONAL — Non-blocking findings flagged. Requires explicit operator review before release.">
+        <rect x="-76" y="-12" width="84" height="22" rx="4" fill="#2b2109" stroke="#e5b84b" stroke-width="1.4"/>
+        <text x="-34" y="3" fill="#f7d57c" class="mono" font-size="9.5" font-weight="700">CONDITIONAL</text>
+      </g>
+      <g class="verdict-badge" data-info="VERDICT: NO-GO — Threshold or guardrail violation detected. Release halted automatically.">
+        <rect x="14" y="-12" width="52" height="22" rx="4" fill="#2e1010" stroke="#e05858" stroke-width="1.4"/>
+        <text x="40" y="3" fill="#ff8f8f" class="mono" font-size="10" font-weight="700">NO-GO</text>
+      </g>
+      <g class="verdict-badge" data-info="VERDICT: BLOCKED — Hard safety or policy breach. Fail-closed interlock engaged until resolved.">
+        <rect x="72" y="-12" width="58" height="22" rx="4" fill="#1d1826" stroke="#9e7de0" stroke-width="1.4"/>
+        <text x="101" y="3" fill="#cbb4fa" class="mono" font-size="9.5" font-weight="700">BLOCKED</text>
+      </g>
+    </g>
+
+    <text y="82" fill="#c9ad6d" class="mono" font-size="10.5" letter-spacing="1">SHA-256 MANIFEST · COMMIT SNAPSHOT</text>
+    <text y="100" fill="#8f7848" class="mono" font-size="10" letter-spacing="1.4">ZERO-TRUST HARD STOP</text>
+  </g>
+
+  <!-- 5. RADIAL PCB CALLOUTS (6 LEFT, 6 RIGHT) -->
+  <!-- Left Callout Lines -->
+  <g stroke="#d8a846" stroke-width="1.6" fill="none" stroke-opacity="0.85">
+    <path id="line-l1" class="pcb-line" d="M 650,350 L 580,280 L 490,280"/><circle cx="650" cy="350" r="4" fill="#ffe18c"/>
+    <path id="line-l2" class="pcb-line" d="M 615,415 L 540,360 L 440,360"/><circle cx="615" cy="415" r="4" fill="#ffe18c"/>
+    <path id="line-l3" class="pcb-line" d="M 595,495 L 505,465 L 400,465"/><circle cx="595" cy="495" r="4" fill="#ffe18c"/>
+    <path id="line-l4" class="pcb-line" d="M 595,620 L 505,585 L 415,585"/><circle cx="595" cy="620" r="4" fill="#ffe18c"/>
+    <path id="line-l5" class="pcb-line" d="M 625,710 L 535,700 L 420,700"/><circle cx="625" cy="710" r="4" fill="#ffe18c"/>
+    <path id="line-l6" class="pcb-line" d="M 695,795 L 610,825 L 500,825"/><circle cx="695" cy="795" r="4" fill="#ffe18c"/>
+  </g>
+
+  <!-- Right Callout Lines -->
+  <g stroke="#d8a846" stroke-width="1.6" fill="none" stroke-opacity="0.85">
+    <path id="line-r1" class="pcb-line" d="M 1270,350 L 1340,280 L 1430,280"/><circle cx="1270" cy="350" r="4" fill="#ffe18c"/>
+    <path id="line-r2" class="pcb-line" d="M 1305,415 L 1380,360 L 1480,360"/><circle cx="1305" cy="415" r="4" fill="#ffe18c"/>
+    <path id="line-r3" class="pcb-line" d="M 1325,495 L 1415,465 L 1520,465"/><circle cx="1325" cy="495" r="4" fill="#ffe18c"/>
+    <path id="line-r4" class="pcb-line" d="M 1325,620 L 1415,585 L 1505,585"/><circle cx="1325" cy="620" r="4" fill="#ffe18c"/>
+    <path id="line-r5" class="pcb-line" d="M 1295,710 L 1385,700 L 1500,700"/><circle cx="1295" cy="710" r="4" fill="#ffe18c"/>
+    <path id="line-r6" class="pcb-line" d="M 1225,795 L 1310,825 L 1420,825"/><circle cx="1225" cy="795" r="4" fill="#ffe18c"/>
+  </g>
+
+  <!-- Left Label Boxes -->
+  <g class="mono" font-size="13" font-weight="700" fill="#f7e2a8">
+    <g class="callout-box" data-line="line-l1" data-info="AUTONOMOUS AGENTS — Multi-step agent workflows &amp; orchestration gated before production execution." transform="translate(215, 258)">
+      <rect width="275" height="44" rx="2" fill="#0d0b07" stroke="#d8a846" stroke-width="1.4"/>
+      <text x="14" y="20">AUTONOMOUS AGENTS</text>
+      <text x="14" y="36" fill="#d2b77d" font-size="11.5" font-weight="400">Agent workflow &amp; orchestration</text>
+    </g>
+    <g class="callout-box" data-line="line-l2" data-info="API PIPELINES — Automated integration pipelines &amp; endpoint contract validation." transform="translate(165, 338)">
+      <rect width="275" height="44" rx="2" fill="#0d0b07" stroke="#d8a846" stroke-width="1.4"/>
+      <text x="14" y="20">API PIPELINES</text>
+      <text x="14" y="36" fill="#d2b77d" font-size="11.5" font-weight="400">Integration &amp; endpoint validation</text>
+    </g>
+    <g class="callout-box" data-line="line-l3" data-info="HIGH-RISK ACTION GATING — Blocks or escalates destructive / privileged actions before execution." transform="translate(125, 443)">
+      <rect width="275" height="44" rx="2" fill="#0d0b07" stroke="#d8a846" stroke-width="1.4"/>
+      <text x="14" y="20">HIGH-RISK ACTION GATING</text>
+      <text x="14" y="36" fill="#d2b77d" font-size="11.5" font-weight="400">Block / escalate unsafe actions</text>
+    </g>
+    <g class="callout-box" data-line="line-l4" data-info="LIVE TRIPWIRES — Runtime detectors that trigger immediate auto-stop on boundary breach." transform="translate(140, 563)">
+      <rect width="275" height="44" rx="2" fill="#0d0b07" stroke="#d8a846" stroke-width="1.4"/>
+      <text x="14" y="20">LIVE TRIPWIRES</text>
+      <text x="14" y="36" fill="#d2b77d" font-size="11.5" font-weight="400">Auto-stop on boundary breach</text>
+    </g>
+    <g class="callout-box" data-line="line-l5" data-info="ENTERPRISE TOOLKITS — Internal workflow tools, connectors &amp; infrastructure adapters." transform="translate(145, 678)">
+      <rect width="275" height="44" rx="2" fill="#0d0b07" stroke="#d8a846" stroke-width="1.4"/>
+      <text x="14" y="20">ENTERPRISE TOOLKITS</text>
+      <text x="14" y="36" fill="#d2b77d" font-size="11.5" font-weight="400">Workflow tools &amp; infrastructure</text>
+    </g>
+    <g class="callout-box" data-line="line-l6" data-info="HARD STOP ACTUATOR — Fail-closed deterministic kill-switch isolating misbehaving runs." transform="translate(225, 803)">
+      <rect width="275" height="44" rx="2" fill="#0d0b07" stroke="#d8a846" stroke-width="1.4"/>
+      <text x="14" y="20">HARD STOP ACTUATOR</text>
+      <text x="14" y="36" fill="#d2b77d" font-size="11.5" font-weight="400">Fail-closed deterministic halt</text>
+    </g>
+  </g>
+
+  <!-- Right Label Boxes -->
+  <g class="mono" font-size="13" font-weight="700" fill="#f7e2a8">
+    <g class="callout-box" data-line="line-r1" data-info="APPROVAL GATES — GATE1 (Bid) → GATE2 (Award) → [GATE3_CHANGE optional] → GATE4 (Delivery)." transform="translate(1430, 258)">
+      <rect width="300" height="44" rx="2" fill="#0d0b07" stroke="#d8a846" stroke-width="1.4"/>
+      <text x="14" y="20">APPROVAL GATES</text>
+      <text x="14" y="36" fill="#d2b77d" font-size="11.2" font-weight="400">GATE1 → GATE2 → [GATE3_CHANGE] → GATE4</text>
+    </g>
+    <g class="callout-box" data-line="line-r2" data-info="POLICY &amp; BUDGET LIMITS — Hard caps on tool permissions, token consumption &amp; runtime cost." transform="translate(1480, 338)">
+      <rect width="300" height="44" rx="2" fill="#0d0b07" stroke="#d8a846" stroke-width="1.4"/>
+      <text x="14" y="20">POLICY &amp; BUDGET LIMITS</text>
+      <text x="14" y="36" fill="#d2b77d" font-size="11.5" font-weight="400">Tool, token &amp; cost enforcement</text>
+    </g>
+    <g class="callout-box" data-line="line-r3" data-info="SCENARIO SUITE EXECUTOR — Reproducible synthetic edge-case &amp; regression evaluation harness." transform="translate(1520, 443)">
+      <rect width="300" height="44" rx="2" fill="#0d0b07" stroke="#d8a846" stroke-width="1.4"/>
+      <text x="14" y="20">SCENARIO SUITE EXECUTOR</text>
+      <text x="14" y="36" fill="#d2b77d" font-size="11.5" font-weight="400">Synthetic edge-case evaluation</text>
+    </g>
+    <g class="callout-box" data-line="line-r4" data-info="AGENT STATE MONITORING — Continuous telemetry tracking for anomalies &amp; guardrail drift." transform="translate(1505, 563)">
+      <rect width="300" height="44" rx="2" fill="#0d0b07" stroke="#d8a846" stroke-width="1.4"/>
+      <text x="14" y="20">AGENT STATE MONITORING</text>
+      <text x="14" y="36" fill="#d2b77d" font-size="11.5" font-weight="400">Anomaly &amp; guardrail alerts</text>
+    </g>
+    <g class="callout-box" data-line="line-r5" data-info="IMMUTABLE AUDIT LOG — Tamper-evident cryptographic ledger with SHA-256 commit snapshots." transform="translate(1500, 678)">
+      <rect width="300" height="44" rx="2" fill="#0d0b07" stroke="#d8a846" stroke-width="1.4"/>
+      <text x="14" y="20">IMMUTABLE AUDIT LOG</text>
+      <text x="14" y="36" fill="#d2b77d" font-size="11.5" font-weight="400">Cryptographic ledger &amp; proof</text>
+    </g>
+    <g class="callout-box" data-line="line-r6" data-info="HUMAN-IN-THE-LOOP — Mandatory operator escalation, sign-off &amp; authorized override channel." transform="translate(1420, 803)">
+      <rect width="300" height="44" rx="2" fill="#0d0b07" stroke="#d8a846" stroke-width="1.4"/>
+      <text x="14" y="20">HUMAN-IN-THE-LOOP</text>
+      <text x="14" y="36" fill="#d2b77d" font-size="11.5" font-weight="400">HITL escalation &amp; override</text>
+    </g>
+  </g>
+
+  <!-- 6. FOUR CORNER HUD WIDGETS -->
+  <!-- Top-Left: Input Telemetry Bus -->
+  <g transform="translate(52, 165)">
+    <rect width="245" height="82" fill="#0a0906" stroke="#c89e46" stroke-width="1.3"/>
+    <text x="12" y="20" fill="#f5d27a" class="mono" font-size="10.5" font-weight="700" letter-spacing="1">INPUT TELEMETRY BUS</text>
+    <line x1="0" y1="29" x2="245" y2="29" stroke="#8a6825" stroke-width="1"/>
+    <path class="wave-anim" d="M 14,62 Q 32,40 50,58 T 88,54 T 126,60 T 164,46 T 202,57 T 232,52" fill="none" stroke="#f0c869" stroke-width="2" filter="url(#glow-soft)"/>
+    <path d="M 14,71 Q 38,61 62,69 T 118,67 T 174,71 T 232,66" fill="none" stroke="#9e7a2f" stroke-width="1.2"/>
+  </g>
+
+  <!-- Top-Right: Hard Gate Evaluation Matrix -->
+  <g transform="translate(1623, 165)">
+    <rect width="245" height="72" fill="#0a0906" stroke="#c89e46" stroke-width="1.3"/>
+    <text x="12" y="18" fill="#f5d27a" class="mono" font-size="10.5" font-weight="700" letter-spacing="1">GATE EVALUATION MATRIX</text>
+    <line x1="0" y1="26" x2="245" y2="26" stroke="#8a6825" stroke-width="1"/>
+    <g fill="#f0c869">
+      <rect x="16" y="36" width="68" height="4" rx="1"/>
+      <rect x="16" y="46" width="96" height="4" rx="1" fill-opacity="0.7"/>
+      <rect x="16" y="56" width="52" height="4" rx="1" fill-opacity="0.5"/>
+    </g>
+    <g fill="#d8a846">
+      <circle cx="155" cy="38" r="3.5"/><circle cx="171" cy="38" r="3.5"/><circle cx="187" cy="38" r="3.5"/><circle cx="203" cy="38" r="3.5" fill-opacity="0.25"/><circle cx="219" cy="38" r="3.5"/>
+      <circle cx="155" cy="49" r="3.5"/><circle cx="171" cy="49" r="3.5" fill-opacity="0.25"/><circle cx="187" cy="49" r="3.5"/><circle cx="203" cy="49" r="3.5"/><circle cx="219" cy="49" r="3.5"/>
+      <circle cx="155" cy="60" r="3.5"/><circle cx="171" cy="60" r="3.5"/><circle cx="187" cy="60" r="3.5"/><circle cx="203" cy="60" r="3.5"/><circle cx="219" cy="60" r="3.5" fill-opacity="0.25"/>
+    </g>
+  </g>
+
+  <!-- Bottom-Left: Assurance Participants -->
+  <g transform="translate(52, 938)">
+    <rect width="580" height="86" fill="#0a0906" stroke="#c89e46" stroke-width="1.3"/>
+    <text x="18" y="24" fill="#f5d27a" font-size="13" font-weight="700" letter-spacing="1.5">ASSURANCE PARTICIPANTS</text>
+    <text x="18" y="42" fill="#b99b61" class="mono" font-size="10.5">WHO ACTS</text>
+    <line x1="210" y1="14" x2="210" y2="72" stroke="#8a6825" stroke-width="1"/>
+    <g class="mono" font-size="11.5" fill="#f2deb0">
+      <text x="232" y="38" font-weight="700">Scenarios &amp; Rules</text>
+      <text x="232" y="56" fill="#d2b77d" font-size="10">Definitions</text>
+      <text x="358" y="45" fill="#d8a846">→</text>
+      <text x="380" y="38" font-weight="700">Automated Gates</text>
+      <text x="380" y="56" fill="#d2b77d" font-size="10">NO-GO / dsh-guard</text>
+      <text x="498" y="45" fill="#d8a846">→</text>
+      <text x="518" y="38" font-weight="700">Sign-Off</text>
+      <text x="518" y="56" fill="#d2b77d" font-size="10">Operator</text>
+    </g>
+  </g>
+
+  <!-- Bottom-Right: Implementation Approach & Branding -->
+  <g transform="translate(1288, 938)">
+    <rect width="580" height="86" fill="#0a0906" stroke="#c89e46" stroke-width="1.3"/>
+    <text x="18" y="24" fill="#f5d27a" font-size="13" font-weight="700" letter-spacing="1.5">IMPLEMENTATION APPROACH</text>
+    <text x="18" y="42" fill="#b99b61" class="mono" font-size="10.5">HOW IT BEHAVES · BRAINCORE.PRO</text>
+    <line x1="245" y1="14" x2="245" y2="72" stroke="#8a6825" stroke-width="1"/>
+    <g class="mono" font-size="11.5" fill="#f2deb0">
+      <text x="266" y="38" font-weight="700">Fail-Closed</text>
+      <text x="266" y="56" fill="#d2b77d" font-size="10">Deterministic</text>
+      <text x="372" y="45" fill="#d8a846">→</text>
+      <text x="394" y="38" font-weight="700">Iterative Hardening</text>
+      <text x="394" y="56" fill="#d2b77d" font-size="10">Real-world logs</text>
+    </g>
+    <circle cx="554" cy="43" r="10" fill="#2e2309" stroke="#f5d27a" stroke-width="1.8"/>
+    <circle class="core-pulse" cx="554" cy="43" r="4" fill="#f5d27a" filter="url(#glow-soft)"/>
+  </g>
+
+  <!-- Dynamic Footer / Live Inspector Status Bar -->
+  <text id="hud-footer" x="960" y="1044" text-anchor="middle" fill="#c8aa6c" class="mono" font-size="12.5" letter-spacing="1">
+    braincore.pro · S17 NO-GO Gate conceptual framework — gates only, never approves or deploys production · GATE3_CHANGE optional change path
+  </text>
+</svg>
+
+<script>
+  (function () {
+    // 1. Generate radial HUD tick marks on all 3 concentric rings
+    const svgNS = "http://www.w3.org/2000/svg";
+    const g = document.getElementById("hud-ticks");
+    const cx = 960, cy = 565;
+
+    function addTicks(rInner, rOuter, count, color, opacity, majorEvery, majorExtra) {
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2;
+        const isMajor = i % majorEvery === 0;
+        const r2 = isMajor ? rOuter + majorExtra : rOuter;
+        const x1 = cx + rInner * Math.cos(angle);
+        const y1 = cy + rInner * Math.sin(angle);
+        const x2 = cx + r2 * Math.cos(angle);
+        const y2 = cy + r2 * Math.sin(angle);
+        const line = document.createElementNS(svgNS, "line");
+        line.setAttribute("x1", x1.toFixed(1));
+        line.setAttribute("y1", y1.toFixed(1));
+        line.setAttribute("x2", x2.toFixed(1));
+        line.setAttribute("y2", y2.toFixed(1));
+        line.setAttribute("stroke", color);
+        line.setAttribute("stroke-opacity", isMajor ? Math.min(1, opacity + 0.35) : opacity);
+        line.setAttribute("stroke-width", isMajor ? "2" : "1.1");
+        g.appendChild(line);
+      }
+    }
+
+    addTicks(336, 348, 120, "#d8a846", 0.38, 10, 7);
+    addTicks(250, 260, 96, "#f0c869", 0.45, 8, 6);
+    addTicks(160, 170, 72, "#ffe18c", 0.55, 6, 5);
+
+    // 2. Interactive hover/click inspector for callouts and verdict badges
+    const footer = document.getElementById("hud-footer");
+    const defaultFooter = footer.textContent.trim();
+
+    function setFooter(text, highlight) {
+      footer.textContent = text;
+      footer.setAttribute("fill", highlight ? "#ffe7a3" : "#c8aa6c");
+    }
+
+    document.querySelectorAll(".callout-box").forEach(function (box) {
+      const lineId = box.getAttribute("data-line");
+      const info = box.getAttribute("data-info");
+      const line = lineId ? document.getElementById(lineId) : null;
+
+      box.addEventListener("mouseenter", function () {
+        if (line) line.classList.add("active");
+        if (info) setFooter(info, true);
+      });
+      box.addEventListener("mouseleave", function () {
+        if (line) line.classList.remove("active");
+        setFooter(defaultFooter, false);
+      });
+    });
+
+    document.querySelectorAll(".verdict-badge").forEach(function (badge) {
+      const info = badge.getAttribute("data-info");
+      badge.addEventListener("mouseenter", function () {
+        if (info) setFooter(info, true);
+      });
+      badge.addEventListener("mouseleave", function () {
+        setFooter(defaultFooter, false);
+      });
+    });
+  })();
+</script>
+</body>
+</html>

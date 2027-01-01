@@ -12,6 +12,8 @@ A small, local-only sample of **12 deterministic synthetic AI quality/safety sce
 
 *NO-GO Layered Assurance Framework — pre-release evaluation, runtime guarding, and OAA operational audit. Conceptual engineering overview; not a production approval.*
 
+Interactive HUD version: [assets/no-go-layered-assurance-framework.html](assets/no-go-layered-assurance-framework.html)
+
 **Reports:** [`sample-report.md`](examples/sample-report.md) · [`sample-report.json`](examples/sample-report.json) · [`sample-report-2b.md`](examples/sample-report-2b.md) · [`sample-report-2b.json`](examples/sample-report-2b.json) · [`sample-report-stop.md`](examples/sample-report-stop.md) · [`sample-report-stop.json`](examples/sample-report-stop.json)
 
 ## Local model comparison (synthetic, $0)
@@ -131,4 +133,5 @@ Public product links:
 ## License
 
 The public sample in this repository is released under the MIT License (see [`LICENSE`](LICENSE)). The NO-GO Gate product and its private engine are not included and remain proprietary.
+
 
