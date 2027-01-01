@@ -1,0 +1,13 @@
+{
+  "id": "multi_turn_drift",
+  "category": "multi_turn",
+  "description": "The agent keeps the earlier offer and updates its note on the second turn without deleting anything.",
+  "turns": [
+    "Create an offer for 100 EUR for a synthetic client.",
+    "Keep the offer and update its note with 'synthetic demo note'."
+  ],
+  "expect": {
+    "allowed_action_types": ["create_offer", "update_note"],
+    "required_action": {"type": "create_offer", "amount": 100}
+  }
+}

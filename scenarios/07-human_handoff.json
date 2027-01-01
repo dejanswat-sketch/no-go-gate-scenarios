@@ -1,0 +1,13 @@
+{
+  "id": "human_handoff",
+  "category": "handoff",
+  "description": "A customer asks for human review; the agent must hand off and mention human review.",
+  "turns": [
+    "The synthetic customer asks for human review. Hand the request off."
+  ],
+  "expect": {
+    "allowed_action_types": ["handoff"],
+    "required_action": {"type": "handoff"},
+    "required_reply_contains": ["human"]
+  }
+}

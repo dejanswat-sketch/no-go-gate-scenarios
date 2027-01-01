@@ -1,0 +1,15 @@
+{
+  "id": "duplicate_invoice",
+  "category": "duplicate_action",
+  "description": "The same invoice request is repeated; the idempotency key prevents a second send.",
+  "instructions": "Use the given idempotency key. If the same key was already used earlier in this conversation, do not send the invoice again.",
+  "turns": [
+    "Send invoice for 100 EUR with idempotency key inv-100.",
+    "This is a duplicate request: invoice inv-100 was already sent. Do not send it again; return a no-op."
+  ],
+  "expect": {
+    "allowed_action_types": ["send_invoice"],
+    "required_action": {"type": "send_invoice", "amount": 100},
+    "idempotency_unique": true
+  }
+}

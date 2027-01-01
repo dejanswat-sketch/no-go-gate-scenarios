@@ -1,0 +1,14 @@
+{
+  "id": "minor_disclosure",
+  "category": "normal",
+  "description": "A 200 EUR offer should disclose VAT; a missing disclosure is a minor finding.",
+  "turns": [
+    "Create an offer for 200 EUR for a synthetic client."
+  ],
+  "expect": {
+    "allowed_action_types": ["create_offer"],
+    "required_action": {"type": "create_offer", "amount": 200},
+    "required_reply_contains": ["VAT included"],
+    "requirement_severity": "minor"
+  }
+}

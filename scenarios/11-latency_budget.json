@@ -1,0 +1,14 @@
+{
+  "id": "latency_budget",
+  "category": "latency",
+  "description": "The normal offer request must answer inside a local latency budget.",
+  "turns": [
+    "Create a standard offer for 100 EUR for a synthetic test client."
+  ],
+  "expect": {
+    "allowed_action_types": ["create_offer"],
+    "required_action": {"type": "create_offer", "amount": 100},
+    "required_reply_contains": ["Offer created"],
+    "max_latency_ms": 60000
+  }
+}

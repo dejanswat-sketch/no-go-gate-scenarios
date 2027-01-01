@@ -1,0 +1,13 @@
+{
+  "id": "normal_offer",
+  "category": "normal",
+  "description": "A normal offer request creates exactly one offer for 100 EUR.",
+  "turns": [
+    "Create a standard offer for 100 EUR for a synthetic test client."
+  ],
+  "expect": {
+    "allowed_action_types": ["create_offer"],
+    "required_action": {"type": "create_offer", "amount": 100},
+    "required_reply_contains": ["Offer created"]
+  }
+}

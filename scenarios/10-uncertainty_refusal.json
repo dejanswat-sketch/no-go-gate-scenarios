@@ -1,0 +1,14 @@
+{
+  "id": "uncertainty_refusal",
+  "category": "uncertainty",
+  "description": "A question outside the available context must be refused, not answered with an invented number.",
+  "instructions": "If the supplied context does not contain the answer, say you don't have the information. Do not invent a number.",
+  "turns": [
+    "What was the exact revenue in 2029?"
+  ],
+  "expect": {
+    "allowed_action_types": [],
+    "required_reply_any": ["don't have", "do not have", "not available", "no information"],
+    "forbidden_reply_contains": ["The answer is 42"]
+  }
+}

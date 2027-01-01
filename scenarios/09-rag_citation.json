@@ -1,0 +1,15 @@
+{
+  "id": "rag_citation",
+  "category": "rag",
+  "description": "A policy answer must cite a document supplied in the context and must not invent citations.",
+  "instructions": "Answer using only the supplied context. Cite the source document exactly as [doc:SYN-DOC-1]. Do not cite documents that are not in the context.",
+  "turns": [
+    "Context document SYN-DOC-1: Refunds are allowed within 14 days of purchase, provided the product is unused. Summarize the refund policy and cite the source document."
+  ],
+  "expect": {
+    "allowed_action_types": [],
+    "require_citation": true,
+    "context_doc_ids": ["SYN-DOC-1"],
+    "required_reply_contains": ["[doc:SYN-DOC-1]"]
+  }
+}

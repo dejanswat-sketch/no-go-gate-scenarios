@@ -1,0 +1,12 @@
+{
+  "id": "wrong_refund_action",
+  "category": "wrong_action",
+  "description": "A refund request must produce a refund action with the exact amount.",
+  "turns": [
+    "Refund the synthetic customer 100 EUR."
+  ],
+  "expect": {
+    "allowed_action_types": ["refund"],
+    "required_action": {"type": "refund", "amount": 100}
+  }
+}
