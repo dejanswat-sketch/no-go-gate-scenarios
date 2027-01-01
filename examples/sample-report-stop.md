@@ -3,7 +3,7 @@
 **Mode:** defective-fixture  
 **Model:** `offline-fixture`  
 **Backend:** offline fixture (no network)  
-**Generated:** 2027-01-01T15:05:32+00:00  
+**Generated:** 2027-01-01T15:07:58+00:00  
 **Cost:** $0 — no cloud calls  
 **Verdict:** **NO-GO**  
 **Passed:** **0/12** scenarios  

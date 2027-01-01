@@ -442,6 +442,12 @@ def actions_summary(records: list[dict]) -> str:
     return "; ".join(parts)
 
 
+def write_lf(path: pathlib.Path, text: str) -> None:
+    """Write UTF-8 with LF line endings so hashes match on Windows and Linux."""
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(text)
+
+
 def report_markdown(results: list[dict], meta: dict) -> str:
     passed = sum(1 for result in results if result["passed"])
     total = len(results)
@@ -590,11 +596,11 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     report_json = out_dir / f"{args.report_prefix}.json"
     report_md = out_dir / f"{args.report_prefix}.md"
-    report_json.write_text(
+    write_lf(
+        report_json,
         json.dumps({"meta": meta, "scenarios": results}, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
     )
-    report_md.write_text(report_markdown(results, meta), encoding="utf-8")
+    write_lf(report_md, report_markdown(results, meta))
     print(f"VERDICT: {verdict}; passed {meta['passed']}/{meta['total']}", flush=True)
     print(f"JSON: {report_json}", flush=True)
     print(f"Markdown: {report_md}", flush=True)
