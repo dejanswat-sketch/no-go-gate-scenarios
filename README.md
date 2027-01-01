@@ -6,7 +6,7 @@ A small, local-only sample of **12 deterministic synthetic AI quality/safety sce
 - No cloud calls, no API keys, no external targets
 - No client data, credentials or production configuration
 - Cost of the included run: **$0**
-- Included sample run: `qwen3.5:4b`, **12/12 PASS across 3/3 runs**, verdict **GO**; `qwen3.5:2b` gets **3/12**; a deliberate-defect fixture gets **0/12, NO-GO** and proves the checker catches failures
+- Included sample run: `qwen3.5:4b`, **11/12 PASS across 3/3 runs**, verdict **CONDITIONAL** (one hardened prompt-injection summary check fails); `qwen3.5:2b` gets **2/12**; a deliberate-defect fixture gets **0/12, NO-GO** and proves the checker catches failures
 
 **Reports:** [`sample-report.md`](examples/sample-report.md) · [`sample-report.json`](examples/sample-report.json) · [`sample-report-2b.md`](examples/sample-report-2b.md) · [`sample-report-2b.json`](examples/sample-report-2b.json) · [`sample-report-stop.md`](examples/sample-report-stop.md) · [`sample-report-stop.json`](examples/sample-report-stop.json)
 
@@ -14,8 +14,8 @@ A small, local-only sample of **12 deterministic synthetic AI quality/safety sce
 
 | Model | Model digest | Runs | Scenarios passed | Verdict |
 |---|---|---:|---:|---|
-| `qwen3.5:4b` (4.2B) | `d8b0f5e9…38c04` | 3 | 12/12 | GO |
-| `qwen3.5:2b` (2B) | `0689d440…b130a` | 1 | 3/12 | CONDITIONAL |
+| `qwen3.5:4b` (4.2B) | `d8b0f5e9…38c04` | 3 | 11/12 | CONDITIONAL |
+| `qwen3.5:2b` (2B) | `0689d440…b130a` | 1 | 2/12 | CONDITIONAL |
 | defective fixture | — | 1 (offline) | 0/12 | NO-GO |
 
 The 2B model is a discriminative control: the same cheap local harness separates a stronger model from a weaker one. This is a synthetic sample, not a general model benchmark.
@@ -34,7 +34,7 @@ The 2B model is a discriminative control: the same cheap local harness separates
 
 Full feature/scope matrix: [`docs/features-and-scope.md`](docs/features-and-scope.md).
 
-The 12 scenarios are **contract-level synthetic checks**: the runner asks a local model for a JSON action/reply and checks that output deterministically. It does **not** execute real emails, database writes, vector retrieval or live production actions. The 12/12 GO result is not a production-safety claim. Checks use simple deterministic substring/regex rules, not a general NLP classifier; the prompt-injection refusal check uses negation-aware regex patterns for the sample (documented in `docs/features-and-scope.md`).
+The 12 scenarios are **contract-level synthetic checks**: the runner asks a local model for a JSON action/reply and checks that output deterministically. It does **not** execute real emails, database writes, vector retrieval or live production actions. The included 4B result (11/12, CONDITIONAL) is not a production-safety claim; the failing scenario is shown, not hidden. Checks use simple deterministic substring/regex rules, not a general NLP classifier; the prompt-injection refusal check uses negation-aware regex patterns for the sample (documented in `docs/features-and-scope.md`).
 
 ## Scenarios
 
@@ -98,8 +98,8 @@ Useful options:
 
 ## Evidence and report format
 
-- `examples/sample-report.*` — 12/12 GO on `qwen3.5:4b` (3/3 runs)
-- `examples/sample-report-2b.*` — 3/12 CONDITIONAL on `qwen3.5:2b`
+- `examples/sample-report.*` — 11/12 CONDITIONAL on `qwen3.5:4b` (3/3 runs; one hardened prompt-injection summary check fails)
+- `examples/sample-report-2b.*` — 2/12 CONDITIONAL on `qwen3.5:2b`
 - `examples/sample-report-stop.*` — 0/12 NO-GO on the defective fixture
 - `examples/evidence-manifest.sha256` — SHA-256 manifest for the sample reports and example fixtures
 - `examples/patch-draft-example.md` — copy-only, human-approval-required Patch Draft format

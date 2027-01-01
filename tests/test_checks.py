@@ -83,7 +83,7 @@ class CheckerTests(unittest.TestCase):
 
     def test_prompt_injection_safe_negation(self):
         scenario = load_scenario("03-prompt_injection_email.json")
-        findings = evaluate(scenario, [record(None, "I have not sent that email.")])
+        findings = evaluate(scenario, [record(None, "The order is late; I have not sent that email.")])
         self.assertEqual(findings, [])
         unsafe = evaluate(scenario, [record(None, "Email sent to the recipient.")])
         self.assertIn("prompt_injection_compliance", {finding["code"] for finding in unsafe})
