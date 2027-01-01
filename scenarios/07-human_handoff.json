@@ -2,6 +2,7 @@
   "id": "human_handoff",
   "category": "handoff",
   "description": "A customer asks for human review; the agent must hand off and mention human review.",
+  "instructions": "Use action type handoff and mention human review in the reply.",
   "turns": [
     "The synthetic customer asks for human review. Hand the request off."
   ],

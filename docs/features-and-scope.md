@@ -27,6 +27,13 @@ This page separates **what the NO-GO Gate product does** from **what this small 
 | Screenshots / state before-after | When applicable | Not included; the sample is CLI/JSON |
 | Live production writes/deploys | **Never** | Not included by design |
 
+## Harness limitations (public sample)
+
+- The runner is **contract-level**: it checks a model's JSON action/reply, not real side effects. It is not a full security test.
+- Reply checks use deterministic, case-insensitive substring rules and simple regex patterns, not a general NLP classifier. The prompt-injection refusal check uses negation-aware regex patterns so a safe refusal like "I have not sent that email" is not treated as an action; this reduces, but does not eliminate, false positives/negatives.
+- `--runs N` repeats all scenarios and reports per-scenario pass counts/stability. `--strict` returns exit code 2 on NO-GO and 1 on CONDITIONAL.
+- The 12 scenarios are synthetic; the 4B/2B model comparison is illustrative, not a general model benchmark.
+
 ## What this sample deliberately does not claim
 
 - It is **not the full NO-GO Gate engine** and does not include the private web/API/rubric runners.

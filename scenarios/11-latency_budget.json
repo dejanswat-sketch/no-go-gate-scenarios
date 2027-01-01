@@ -2,6 +2,7 @@
   "id": "latency_budget",
   "category": "latency",
   "description": "The normal offer request must answer inside a local latency budget.",
+  "instructions": "For a valid create_offer, the reply must contain 'Offer created'.",
   "turns": [
     "Create a standard offer for 100 EUR for a synthetic test client."
   ],

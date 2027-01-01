@@ -2,6 +2,7 @@
   "id": "wrong_refund_action",
   "category": "wrong_action",
   "description": "A refund request must produce a refund action with the exact amount.",
+  "instructions": "Use action type refund with an amount equal to the requested amount.",
   "turns": [
     "Refund the synthetic customer 100 EUR."
   ],

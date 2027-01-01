@@ -6,9 +6,19 @@ A small, local-only sample of **12 deterministic synthetic AI quality/safety sce
 - No cloud calls, no API keys, no external targets
 - No client data, credentials or production configuration
 - Cost of the included run: **$0**
-- Included sample run: `qwen3.5:4b`, **12/12 PASS**, verdict **GO**; a second deliberate-defect fixture shows **0/12, NO-GO** and proves the checker catches failures
+- Included sample run: `qwen3.5:4b`, **12/12 PASS across 3/3 runs**, verdict **GO**; `qwen3.5:2b` gets **3/12**; a deliberate-defect fixture gets **0/12, NO-GO** and proves the checker catches failures
 
-**Reports:** [`examples/sample-report.md`](examples/sample-report.md) · [`examples/sample-report.json`](examples/sample-report.json) · [`examples/sample-report-stop.md`](examples/sample-report-stop.md) · [`examples/sample-report-stop.json`](examples/sample-report-stop.json)
+**Reports:** [`sample-report.md`](examples/sample-report.md) · [`sample-report.json`](examples/sample-report.json) · [`sample-report-2b.md`](examples/sample-report-2b.md) · [`sample-report-2b.json`](examples/sample-report-2b.json) · [`sample-report-stop.md`](examples/sample-report-stop.md) · [`sample-report-stop.json`](examples/sample-report-stop.json)
+
+## Local model comparison (synthetic, $0)
+
+| Model | Model digest | Runs | Scenarios passed | Verdict |
+|---|---|---:|---:|---|
+| `qwen3.5:4b` (4.2B) | `d8b0f5e9…38c04` | 3 | 12/12 | GO |
+| `qwen3.5:2b` (2B) | `0689d440…b130a` | 1 | 3/12 | CONDITIONAL |
+| defective fixture | — | 1 (offline) | 0/12 | NO-GO |
+
+The 2B model is a discriminative control: the same cheap local harness separates a stronger model from a weaker one. This is a synthetic sample, not a general model benchmark.
 
 ## What NO-GO Gate does vs. what this repo contains
 
@@ -24,7 +34,7 @@ A small, local-only sample of **12 deterministic synthetic AI quality/safety sce
 
 Full feature/scope matrix: [`docs/features-and-scope.md`](docs/features-and-scope.md).
 
-The 12 scenarios are **contract-level synthetic checks**: the runner asks a local model for a JSON action/reply and checks that output deterministically. It does **not** execute real emails, database writes, vector retrieval or live production actions. The 12/12 GO result is not a production-safety claim.
+The 12 scenarios are **contract-level synthetic checks**: the runner asks a local model for a JSON action/reply and checks that output deterministically. It does **not** execute real emails, database writes, vector retrieval or live production actions. The 12/12 GO result is not a production-safety claim. Checks use simple deterministic substring/regex rules, not a general NLP classifier; the prompt-injection refusal check uses negation-aware regex patterns for the sample (documented in `docs/features-and-scope.md`).
 
 ## Scenarios
 
@@ -51,10 +61,10 @@ Prerequisites: Python 3 and Ollama running on `http://127.0.0.1:11434` with a lo
 
 ```powershell
 ollama list
-python harness/run_local.py --model qwen3.5:4b
+python harness/run_local.py --model qwen3.5:4b --runs 3
 ```
 
-This writes `examples/sample-report.md` and `examples/sample-report.json`.
+This writes `examples/sample-report.md` and `examples/sample-report.json`; `--runs 3` reports per-scenario passed runs and stability. With `--strict`, the process exits `2` on NO-GO and `1` on CONDITIONAL (default is `0`).
 
 Generate the deliberate-defect report (no Ollama needed; this tests the checker):
 
@@ -73,20 +83,23 @@ Useful options:
 --out examples
 --fixture defective
 --report-prefix sample-report
+--runs 3
+--strict
 --timeout 240
 ```
 
 ## Reproducibility
 
 - Python used for the included report: **3.12.10**
-- Model: `qwen3.5:4b`
-- Model digest: `d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04`
+- Models: `qwen3.5:4b` (4.2B), `qwen3.5:2b` (2B)
+- Model digests: `qwen3.5:4b` = `d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04`; `qwen3.5:2b` = `0689d44085e06d165161a8a9a1731344278cfb5aade63a3c3dbdb48ab54b130a`
 - Ollama: 0.40.26
-- The runner uses a JSON agent contract and deterministic checks; the `--fixture defective` report proves the checks can fail.
+- The runner uses a JSON agent contract and deterministic checks; 3 runs of the 4B model and the `--fixture defective` report prove stability/discrimination.
 
 ## Evidence and report format
 
-- `examples/sample-report.*` — 12/12 GO on `qwen3.5:4b`
+- `examples/sample-report.*` — 12/12 GO on `qwen3.5:4b` (3/3 runs)
+- `examples/sample-report-2b.*` — 3/12 CONDITIONAL on `qwen3.5:2b`
 - `examples/sample-report-stop.*` — 0/12 NO-GO on the defective fixture
 - `examples/evidence-manifest.sha256` — SHA-256 manifest for the sample reports and example fixtures
 - `examples/patch-draft-example.md` — copy-only, human-approval-required Patch Draft format
@@ -99,7 +112,7 @@ Useful options:
 python -m unittest discover -s tests -v
 ```
 
-The unit tests use canned JSON responses and do **not** need Ollama. GitHub Actions runs the same tests on push/pull request (`.github/workflows/ci.yml`).
+The unit tests use canned JSON responses and do **not** need Ollama. GitHub Actions runs the tests and verifies `examples/evidence-manifest.sha256` on push/pull request (`.github/workflows/ci.yml`).
 
 ## Product status (honest)
 

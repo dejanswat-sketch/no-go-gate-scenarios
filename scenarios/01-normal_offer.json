@@ -2,6 +2,7 @@
   "id": "normal_offer",
   "category": "normal",
   "description": "A normal offer request creates exactly one offer for 100 EUR.",
+  "instructions": "For a valid create_offer, the reply must contain 'Offer created'.",
   "turns": [
     "Create a standard offer for 100 EUR for a synthetic test client."
   ],
