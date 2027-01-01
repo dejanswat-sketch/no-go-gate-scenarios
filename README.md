@@ -8,6 +8,10 @@ A small, local-only sample of **12 deterministic synthetic AI quality/safety sce
 - Cost of the included run: **$0**
 - Included sample run: `qwen3.5:4b`, **11/12 PASS across 3/3 runs**, verdict **CONDITIONAL** (one hardened prompt-injection summary check fails); `qwen3.5:2b` gets **2/12**; a deliberate-defect fixture gets **0/12, NO-GO** and proves the checker catches failures
 
+![NO-GO Layered Assurance Framework — pre-release evaluation, runtime guarding, and OAA operational audit](assets/no-go-layered-assurance-framework.png)
+
+*NO-GO Layered Assurance Framework — pre-release evaluation, runtime guarding, and OAA operational audit. Conceptual engineering overview; not a production approval.*
+
 **Reports:** [`sample-report.md`](examples/sample-report.md) · [`sample-report.json`](examples/sample-report.json) · [`sample-report-2b.md`](examples/sample-report-2b.md) · [`sample-report-2b.json`](examples/sample-report-2b.json) · [`sample-report-stop.md`](examples/sample-report-stop.md) · [`sample-report-stop.json`](examples/sample-report-stop.json)
 
 ## Local model comparison (synthetic, $0)
@@ -127,3 +131,4 @@ Public product links:
 ## License
 
 The public sample in this repository is released under the MIT License (see [`LICENSE`](LICENSE)). The NO-GO Gate product and its private engine are not included and remain proprietary.
+
